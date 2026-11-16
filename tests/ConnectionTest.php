@@ -69,4 +69,12 @@ class ConnectionTest
         $this->connection->connect($this->dataSource);
         return (new Booleans($disconnected))->assertTrue();
     }
+    
+    public function getDriverName()
+    {
+        $driverName = $this->connection->getDriverName();
+        return (new Strings($driverName))->assertEquals("mysql");
+    }
+        
+
 }

@@ -154,4 +154,14 @@ final class Connection
     {
         $this->pdo = null;
     }
+
+    /**
+     * Gets the name of the driver used in connection
+     * 
+     * @return ?string
+     */
+    public function getDriverName(): ?string
+    {
+        return $this->dataSource->getDriverName();
+    }
 }
