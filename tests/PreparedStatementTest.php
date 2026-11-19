@@ -3,6 +3,7 @@ namespace Test\Lucinda\SQL;
 
 use Lucinda\SQL\Connection;
 use Lucinda\SQL\DataSource;
+use Lucinda\SQL\DataType;
 use Lucinda\UnitTest\Validator\Booleans;
 use Lucinda\UnitTest\Validator\Strings;
 
@@ -28,7 +29,7 @@ class PreparedStatementTest
     {
         $statement = $this->connection->preparedStatement();
         $statement->prepare("SELECT first_name FROM users WHERE id=:id");
-        $statement->bind(":id", 1, \PDO::PARAM_INT);
+        $statement->bind(":id", 1, DataType::INTEGER);
         return (new Strings($statement->execute()->toValue()))->assertEquals("John");
     }
 
@@ -36,6 +37,7 @@ class PreparedStatementTest
     {
         $statement = $this->connection->preparedStatement();
         $statement->prepare("SELECT first_name FROM users WHERE id=:id");
-        return (new Strings($statement->execute([":id"=>1])->toValue()))->assertEquals("John");
+        $statement->bind(":id", 1, DataType::INTEGER);
+        return (new Strings($statement->execute()->toValue()))->assertEquals("John");
     }
 }
