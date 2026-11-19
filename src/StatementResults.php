@@ -60,7 +60,9 @@ final class StatementResults
      */
     public function toValue(): mixed
     {
-        return $this->pdoStatement->fetchColumn();
+        $row = $this->pdoStatement->fetch(\PDO::FETCH_NUM);
+
+        return $row === false ? null : $row[0];
     }
 
     /**

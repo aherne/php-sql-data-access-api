@@ -43,7 +43,7 @@ class TransactionTest
         $transaction->begin();
         $this->connection->statement()->execute("INSERT INTO dump (value) VALUES ('".$value."')");
         $transaction->rollback();
-        return (new Strings($this->connection->statement()->execute("SELECT value FROM dump WHERE value='".$value."'")->toValue()))->assertEmpty();
+        return (new Strings((string) $this->connection->statement()->execute("SELECT value FROM dump WHERE value='".$value."'")->toValue()))->assertEmpty();
     }
 
     public function isActive()
