@@ -56,22 +56,22 @@ final class StatementResults
     /**
      * Fetches first value of first row from ResultSet.
      *
-     * @return string
+     * @return mixed
      */
-    public function toValue(): string
+    public function toValue(): mixed
     {
-        return (string) $this->pdoStatement->fetchColumn();
+        return $this->pdoStatement->fetchColumn();
     }
 
     /**
      * Fetches row from ResultSet.
      *
-     * @return array<string,mixed>
+     * @return array<string,mixed>|null
      */
-    public function toRow(): array
+    public function toRow(): ?array
     {
         $result = $this->pdoStatement->fetch(\PDO::FETCH_ASSOC);
-        return ($result?:[]);
+        return ($result!==false?$result:null);
     }
 
     /**
