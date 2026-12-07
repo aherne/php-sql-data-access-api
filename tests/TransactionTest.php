@@ -17,6 +17,19 @@ class TransactionTest
         $this->connection->connect(new DataSource($xml->sql->server));
     }
 
+    /** Verifies commit without a transaction preserves the native cause. */
+    public function rejectedCommit(): \Lucinda\UnitTest\Result
+    {
+        try {
+            $this->connection->transaction()->commit();
+        } catch (\Lucinda\SQL\TransactionException $error) {
+            return new \Lucinda\UnitTest\Result(
+                $error->getPrevious() instanceof \PDOException
+            );
+        }
+        return new \Lucinda\UnitTest\Result(false);
+    }
+
     public function begin()
     {
         $transaction = $this->connection->transaction();

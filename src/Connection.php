@@ -17,7 +17,8 @@ final class Connection
     protected ?PDO $pdo = null;
 
     /**
-     * Variable containing an instance of DataSource class saved to be used in keep alive.
+     * Variable containing an instance of DataSource class saved to be used in
+     * keep alive.
      *
      * @var DataSource
      */
@@ -41,7 +42,7 @@ final class Connection
                 $dataSource->getDriverOptions()
             );
         } catch (\PDOException $e) {
-            $exception = new ConnectionException($e->getMessage(), $e->getCode());
+            $exception = new ConnectionException($e->getMessage(), (int) $e->getCode(), $e);
             $exception->setHostName($dataSource->getHost());
             throw $exception;
         }
@@ -52,7 +53,8 @@ final class Connection
 
     /**
      * Operates with transactions on current connection.
-     * NOTE: this does not automatically start a transaction. To do that, call begin method.
+     * NOTE: this does not automatically start a transaction. To do that, call
+     * begin method.
      *
      * @return Transaction
      */
@@ -83,7 +85,8 @@ final class Connection
     }
 
     /**
-     * Restores connection to database server in case it got closed unexpectedly.
+     * Restores connection to database server in case it got closed
+     * unexpectedly.
      */
     public function keepAlive(): void
     {
@@ -104,7 +107,9 @@ final class Connection
     private function getPDO(): PDO
     {
         if ($this->pdo === null) {
-            throw new ConnectionException("Connection has already been disconnected!");
+            throw new ConnectionException(
+                "Connection has already been disconnected!"
+            );
         }
         return $this->pdo;
     }
@@ -120,7 +125,9 @@ final class Connection
     {
         if ($dataSource->getDriverName() === "sqlite") {
             if (!$file = $dataSource->getFile()) {
-                throw new ConfigurationException("Attribute 'file' is mandatory for 'server' tag if value of 'driver' is: sqlite");
+                throw new ConfigurationException(
+                    "Attribute 'file' is mandatory for 'server' tag if value of 'driver' is: sqlite"
+                );
             }
             return "sqlite:".$file;
         }

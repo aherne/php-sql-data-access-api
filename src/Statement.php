@@ -29,10 +29,21 @@ final class Statement
      *
      * @param  string $value
      * @return string
+     * @throws StatementException If the SQL driver rejects quoting
      */
     public function quote($value): string
     {
-        return $this->pdo->quote($value);
+        try {
+            $quoted = $this->pdo->quote($value);
+        } catch (\PDOException $error) {
+            throw new StatementException(
+                $error->getMessage(), (int) $error->getCode(), $error
+            );
+        }
+        if ($quoted === false) {
+            throw new StatementException('The SQL driver cannot quote values');
+        }
+        return $quoted;
     }
 
     /**
@@ -48,7 +59,14 @@ final class Statement
         try {
             $stmt = $this->pdo->query($query);
         } catch (\PDOException $e) {
-            $exception = new StatementException($e->getMessage(), (int) $e->getCode());
+            $exception = new StatementException(
+                $e->getMessage(), (int) $e->getCode(), $e
+            );
+            $exception->setQuery($query);
+            throw $exception;
+        }
+        if ($stmt === false) {
+            $exception = new StatementException('Cannot execute SQL statement');
             $exception->setQuery($query);
             throw $exception;
         }

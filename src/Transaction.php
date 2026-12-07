@@ -12,7 +12,7 @@ final class Transaction
      *
      * @var \PDO $pdo
      */
-    protected $pdo;
+    private \PDO $pdo;
 
     /**
      * Sets up a database transaction.
@@ -26,35 +26,69 @@ final class Transaction
 
     /**
      * Starts a transaction
+     *
+     * @return void
+     * @throws TransactionException If the native connection rejects begin
      */
     public function begin(): void
     {
-        $this->pdo->beginTransaction();
+        try {
+            $this->pdo->beginTransaction();
+        } catch (\PDOException $error) {
+            throw new TransactionException(
+                'Cannot begin transaction', 0, $error
+            );
+        }
     }
 
     /**
      * Commits transaction.
+     *
+     * @return void
+     * @throws TransactionException If the native connection rejects commit
      */
     public function commit(): void
     {
-        $this->pdo->commit();
+        try {
+            $this->pdo->commit();
+        } catch (\PDOException $error) {
+            throw new TransactionException(
+                'Cannot commit transaction', 0, $error
+            );
+        }
     }
 
     /**
      * Rolls back transaction.
+     *
+     * @return void
+     * @throws TransactionException If the native connection rejects rollback
      */
     public function rollback(): void
     {
-        $this->pdo->rollBack();
+        try {
+            $this->pdo->rollBack();
+        } catch (\PDOException $error) {
+            throw new TransactionException(
+                'Cannot roll back transaction', 0, $error
+            );
+        }
     }
 
     /**
      * Checks if we are in a transaction already.
      * 
      * @return bool
+     * @throws TransactionException If native transaction state cannot be read
      */
     public function isActive(): bool
     {
-        return $this->pdo->inTransaction();
+        try {
+            return $this->pdo->inTransaction();
+        } catch (\PDOException $error) {
+            throw new TransactionException(
+                'Cannot inspect transaction state', 0, $error
+            );
+        }
     }
 }

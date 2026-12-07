@@ -49,11 +49,18 @@ final class PreparedStatement
         try {
             $pdoStatement = $this->pdo->prepare($query);
         } catch (\PDOException $e) {
-            $exception = new StatementException($e->getMessage(), (int) $e->getCode());
+            $exception = new StatementException(
+                $e->getMessage(), (int) $e->getCode(), $e
+            );
             $exception->setQuery($query);
             throw $exception;
         }
 
+        if ($pdoStatement === false) {
+            $exception = new StatementException('Cannot prepare SQL statement');
+            $exception->setQuery($query);
+            throw $exception;
+        }
         $this->pendingStatement = $query;
         $this->pdoStatement = $pdoStatement;
     }
@@ -64,32 +71,60 @@ final class PreparedStatement
      * @param  string     $parameter
      * @param  mixed $value
      * @param  DataType    $dataType
-     * @throws Exception If developer tries to bind a parameter to a query that wasn't prepared.
+     * @throws Exception If developer tries to bind a parameter to a query that
+     * wasn't prepared.
      */
     public function bind(string $parameter, mixed $value, DataType $dataType): void
     {
         if (!$this->pendingStatement) {
-            throw new Exception("Cannot bind anything on a statement that hasn't been prepared!");
+            throw new Exception(
+                "Cannot bind anything on a statement that hasn't been prepared!"
+            );
         }
-        $this->pdoStatement->bindValue($parameter, $value, $dataType->value);
+        try {
+            $bound = $this->pdoStatement->bindValue(
+                $parameter, $value, $dataType->value
+            );
+        } catch (\PDOException | \ValueError $error) {
+            $exception = new StatementException(
+                $error->getMessage(), (int) $error->getCode(), $error
+            );
+            $exception->setQuery($this->pendingStatement);
+            throw $exception;
+        }
+        if (!$bound) {
+            $exception = new StatementException('Cannot bind SQL parameter');
+            $exception->setQuery($this->pendingStatement);
+            throw $exception;
+        }
     }
 
     /**
      * Executes a prepared statement.
      *
      * @return StatementResults
-     * @throws Exception If developer tries to execute a query that wasn't prepared.
+     * @throws Exception If developer tries to execute a query that wasn't
+     * prepared.
      * @throws StatementException If query execution fails.
      */
     public function execute(): StatementResults
     {
         if (!$this->pendingStatement) {
-            throw new Exception("Cannot execute a statement that hasn't been prepared!");
+            throw new Exception(
+                "Cannot execute a statement that hasn't been prepared!"
+            );
         }
         try {
-            $this->pdoStatement->execute();
+            $executed = $this->pdoStatement->execute();
         } catch (\PDOException $e) {
-            $exception = new StatementException($e->getMessage(), (int) $e->getCode());
+            $exception = new StatementException(
+                $e->getMessage(), (int) $e->getCode(), $e
+            );
+            $exception->setQuery($this->pendingStatement);
+            throw $exception;
+        }
+        if (!$executed) {
+            $exception = new StatementException('Cannot execute SQL statement');
             $exception->setQuery($this->pendingStatement);
             throw $exception;
         }
