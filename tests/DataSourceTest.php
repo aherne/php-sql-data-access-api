@@ -1,4 +1,5 @@
 <?php
+
 namespace Test\Lucinda\SQL;
 
 use Lucinda\SQL\DataSource;
@@ -13,26 +14,35 @@ class DataSourceTest
 
     public function __construct()
     {
-        $xml = \simplexml_load_file(dirname(__DIR__)."/unit-tests.xml");
-        $this->object = new DataSource($xml->sql->server);
+        $xml = \simplexml_load_file(dirname(
+            __DIR__
+        ) . '/tests_config/data-source.xml');
+        $this->object = new DataSource($xml);
         $this->sqlite = new DataSource(\simplexml_load_string(
-            '<server driver="sqlite" host="localhost" username="unit_test" password="" file=":memory:"/>'
+            '<server driver="sqlite" host="localhost" ' .
+                'username="unit_test" password="" file=":memory:"/>'
         ));
     }
 
     public function getDriverName()
     {
-        return (new Strings($this->object->getDriverName()))->assertEquals("mysql");
+        return (new Strings(
+            $this->object->getDriverName()
+        ))->assertEquals("mysql");
     }
 
     public function getDriverOptions()
     {
-        return (new Arrays($this->object->getDriverOptions()))->assertContainsKey(\PDO::ATTR_ERRMODE);
+        return (new Arrays(
+            $this->object->getDriverOptions()
+        ))->assertContainsKey(\PDO::ATTR_ERRMODE);
     }
 
     public function getHost()
     {
-        return (new Strings($this->object->getHost()))->assertEquals("127.0.0.1");
+        return (new Strings(
+            $this->object->getHost()
+        ))->assertEquals("127.0.0.1");
     }
 
     public function getPort()
@@ -42,17 +52,23 @@ class DataSourceTest
 
     public function getUserName()
     {
-        return (new Strings($this->object->getUserName()))->assertEquals("unit_test");
+        return (new Strings(
+            $this->object->getUserName()
+        ))->assertEquals("unit_test");
     }
 
     public function getPassword()
     {
-        return (new Strings($this->object->getPassword()))->assertEquals("T3st_Password!");
+        return (new Strings(
+            $this->object->getPassword()
+        ))->assertEquals("T3st_Password!");
     }
 
     public function getSchema()
     {
-        return (new Strings($this->object->getSchema()))->assertEquals("unit_tests");
+        return (new Strings(
+            $this->object->getSchema()
+        ))->assertEquals("unit_tests");
     }
 
     public function getCharset()
@@ -62,6 +78,8 @@ class DataSourceTest
 
     public function getFile()
     {
-        return (new Strings($this->sqlite->getFile()))->assertEquals(":memory:");
+        return (new Strings(
+            $this->sqlite->getFile()
+        ))->assertEquals(":memory:");
     }
 }

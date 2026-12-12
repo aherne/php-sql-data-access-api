@@ -2,6 +2,9 @@
 
 namespace Lucinda\SQL;
 
+use Lucinda\SQL\Exceptions\ConfigurationException;
+use Lucinda\SQL\Exceptions\ConnectionException;
+use Lucinda\SQL\Exceptions\StatementException;
 use PDO;
 
 /**
@@ -27,7 +30,7 @@ final class Connection
     /**
      * Opens connection to database server.
      *
-     * @param  DataSource $dataSource
+     * @param DataSource $dataSource Connection settings for the selected server
      * @throws ConnectionException If connection to SQL server fails
      */
     public function connect(DataSource $dataSource): void
@@ -42,7 +45,11 @@ final class Connection
                 $dataSource->getDriverOptions()
             );
         } catch (\PDOException $e) {
-            $exception = new ConnectionException($e->getMessage(), (int) $e->getCode(), $e);
+            $exception = new ConnectionException(
+                $e->getMessage(),
+                (int) $e->getCode(),
+                $e
+            );
             $exception->setHostName($dataSource->getHost());
             throw $exception;
         }
@@ -52,11 +59,10 @@ final class Connection
     }
 
     /**
-     * Operates with transactions on current connection.
-     * NOTE: this does not automatically start a transaction. To do that, call
-     * begin method.
+     * Operates with transactions on current connection. NOTE: this does not
+     * automatically start a transaction. To do that, call begin method.
      *
-     * @return Transaction
+     * @return Transaction Resolved transaction produced by this connection
      */
     public function transaction(): Transaction
     {
@@ -66,7 +72,7 @@ final class Connection
     /**
      * Creates a statement on current connection.
      *
-     * @return Statement
+     * @return Statement Resolved statement produced by this connection
      */
     public function statement(): Statement
     {
@@ -77,7 +83,8 @@ final class Connection
     /**
      * Creates a prepared statement on current connection.
      *
-     * @return PreparedStatement
+     * @return PreparedStatement Resolved prepared statement produced by this
+     * connection
      */
     public function preparedStatement(): PreparedStatement
     {
@@ -100,9 +107,10 @@ final class Connection
 
     /**
      * Gets PDO instance and checks if not disconnected already
-     * 
-     * @throws ConnectionException
-     * @return PDO
+     *
+     * @throws ConnectionException If the configured server connection cannot be
+     * established
+     * @return PDO PDO connection used for statement execution
      */
     private function getPDO(): PDO
     {
@@ -116,31 +124,35 @@ final class Connection
 
     /**
      * Compiles a DSN for PDO.
-     * 
-     * @param DataSource $dataSource
-     * @throws ConfigurationException
-     * @return string
+     *
+     * @param DataSource $dataSource Connection settings for the selected server
+     * @throws ConfigurationException If required settings or dependencies are
+     * missing or invalid
+     * @return string PDO data-source name assembled from the configured driver
+     * settings
      */
     private function getDSN(DataSource $dataSource): string
     {
         if ($dataSource->getDriverName() === "sqlite") {
             if (!$file = $dataSource->getFile()) {
                 throw new ConfigurationException(
-                    "Attribute 'file' is mandatory for 'server' tag if value of 'driver' is: sqlite"
+                    "Attribute 'file' is mandatory for 'server' tag if " .
+                        "value of 'driver' is: sqlite"
                 );
             }
-            return "sqlite:".$file;
+            return "sqlite:" . $file;
         }
-        
-        $settings = $dataSource->getDriverName().":host=".$dataSource->getHost();
+
+        $settings = $dataSource->getDriverName() . ":host="
+            . $dataSource->getHost();
         if ($port = $dataSource->getPort()) {
-            $settings .= ";port=".$port;
+            $settings .= ";port=" . $port;
         }
         if ($schema = $dataSource->getSchema()) {
-            $settings .= ";dbname=".$schema;
+            $settings .= ";dbname=" . $schema;
         }
         if ($charset = $dataSource->getCharset()) {
-            $settings .= ";charset=".$charset;
+            $settings .= ";charset=" . $charset;
         }
         return $settings;
     }
@@ -164,8 +176,8 @@ final class Connection
 
     /**
      * Gets the name of the driver used in connection
-     * 
-     * @return ?string
+     *
+     * @return ?string Configured database driver identifier
      */
     public function getDriverName(): ?string
     {

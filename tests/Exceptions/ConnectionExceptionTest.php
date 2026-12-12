@@ -1,7 +1,8 @@
 <?php
-namespace Test\Lucinda\SQL;
 
-use Lucinda\SQL\ConnectionException;
+namespace Test\Lucinda\SQL\Exceptions;
+
+use Lucinda\SQL\Exceptions\ConnectionException;
 use Lucinda\UnitTest\Validator\Strings;
 
 class ConnectionExceptionTest
@@ -18,11 +19,15 @@ class ConnectionExceptionTest
     {
         $exception = new ConnectionException();
         $exception->setHostName("127.0.0.1");
-        return (new Strings($exception->getHostName()))->assertEquals("127.0.0.1");
+        return (new Strings(
+            $exception->getHostName()
+        ))->assertEquals("127.0.0.1");
     }
 
     public function getHostName()
     {
-        return (new Strings($this->object->getHostName()))->assertEquals("localhost");
+        return (new Strings(
+            $this->object->getHostName()
+        ))->assertEquals("localhost");
     }
 }

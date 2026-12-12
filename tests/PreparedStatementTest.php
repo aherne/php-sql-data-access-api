@@ -1,4 +1,5 @@
 <?php
+
 namespace Test\Lucinda\SQL;
 
 use Lucinda\SQL\Connection;
@@ -13,7 +14,9 @@ class PreparedStatementTest
 
     public function __construct()
     {
-        $xml = \simplexml_load_file(dirname(__DIR__)."/unit-tests.xml");
+        $xml = \simplexml_load_file(dirname(
+            __DIR__
+        ) . '/tests_config/unit-tests.xml');
         $this->connection = new Connection();
         $this->connection->connect(new DataSource($xml->sql->server));
     }
@@ -30,7 +33,9 @@ class PreparedStatementTest
         $statement = $this->connection->preparedStatement();
         $statement->prepare("SELECT first_name FROM users WHERE id=:id");
         $statement->bind(":id", 1, DataType::INTEGER);
-        return (new Strings($statement->execute()->toValue()))->assertEquals("John");
+        return (new Strings(
+            $statement->execute()->toValue()
+        ))->assertEquals("John");
     }
 
     public function execute()
@@ -38,6 +43,8 @@ class PreparedStatementTest
         $statement = $this->connection->preparedStatement();
         $statement->prepare("SELECT first_name FROM users WHERE id=:id");
         $statement->bind(":id", 1, DataType::INTEGER);
-        return (new Strings($statement->execute()->toValue()))->assertEquals("John");
+        return (new Strings(
+            $statement->execute()->toValue()
+        ))->assertEquals("John");
     }
 }

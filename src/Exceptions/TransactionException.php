@@ -1,6 +1,8 @@
 <?php
 
-namespace Lucinda\SQL;
+namespace Lucinda\SQL\Exceptions;
+
+use Lucinda\SQL\Transaction;
 
 /**
  * Reports a native database failure during a transaction operation.

@@ -1,4 +1,5 @@
 <?php
+
 namespace Test\Lucinda\SQL;
 
 use Lucinda\SQL\Connection;
@@ -17,7 +18,9 @@ class ConnectionTest
 
     public function __construct()
     {
-        $xml = \simplexml_load_file(dirname(__DIR__)."/unit-tests.xml");
+        $xml = \simplexml_load_file(dirname(
+            __DIR__
+        ) . '/tests_config/unit-tests.xml');
         $this->dataSource = new DataSource($xml->sql->server);
         $this->connection = new Connection();
         $this->connection->connect($this->dataSource);
@@ -27,22 +30,32 @@ class ConnectionTest
     {
         $connection = new Connection();
         $connection->connect($this->dataSource);
-        return (new Strings($connection->statement()->execute("SELECT first_name FROM users WHERE id=1")->toValue()))->assertEquals("John");
+        return (new Strings(
+            $connection->statement()->execute(
+                "SELECT first_name FROM users WHERE id=1"
+            )->toValue()
+        ))->assertEquals("John");
     }
 
     public function transaction()
     {
-        return (new Objects($this->connection->transaction()))->assertInstanceOf(Transaction::class);
+        return (new Objects(
+            $this->connection->transaction()
+        ))->assertInstanceOf(Transaction::class);
     }
 
     public function statement()
     {
-        return (new Objects($this->connection->statement()))->assertInstanceOf(Statement::class);
+        return (new Objects(
+            $this->connection->statement()
+        ))->assertInstanceOf(Statement::class);
     }
 
     public function preparedStatement()
     {
-        return (new Objects($this->connection->preparedStatement()))->assertInstanceOf(PreparedStatement::class);
+        return (new Objects(
+            $this->connection->preparedStatement()
+        ))->assertInstanceOf(PreparedStatement::class);
     }
 
     public function keepAlive()
@@ -54,7 +67,11 @@ class ConnectionTest
     public function reconnect()
     {
         $this->connection->reconnect();
-        return (new Strings($this->connection->statement()->execute("SELECT first_name FROM users WHERE id=1")->toValue()))->assertEquals("John");
+        return (new Strings(
+            $this->connection->statement()->execute(
+                "SELECT first_name FROM users WHERE id=1"
+            )->toValue()
+        ))->assertEquals("John");
     }
 
     public function disconnect()
@@ -63,18 +80,16 @@ class ConnectionTest
         try {
             $this->connection->statement();
             $disconnected = false;
-        } catch (\Lucinda\SQL\ConnectionException) {
+        } catch (\Lucinda\SQL\Exceptions\ConnectionException) {
             $disconnected = true;
         }
         $this->connection->connect($this->dataSource);
         return (new Booleans($disconnected))->assertTrue();
     }
-    
+
     public function getDriverName()
     {
         $driverName = $this->connection->getDriverName();
         return (new Strings($driverName))->assertEquals("mysql");
     }
-        
-
 }

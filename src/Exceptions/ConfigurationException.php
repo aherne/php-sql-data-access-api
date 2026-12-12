@@ -1,6 +1,6 @@
 <?php
 
-namespace Lucinda\SQL;
+namespace Lucinda\SQL\Exceptions;
 
 /**
  * Exception thrown when XML is misconfigured

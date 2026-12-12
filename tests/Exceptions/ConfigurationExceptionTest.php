@@ -1,7 +1,7 @@
 <?php
-namespace Test\Lucinda\SQL;
-    
+
+namespace Test\Lucinda\SQL\Exceptions;
+
 class ConfigurationExceptionTest
 {
-
 }

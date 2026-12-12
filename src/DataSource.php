@@ -2,29 +2,59 @@
 
 namespace Lucinda\SQL;
 
+use Lucinda\SQL\Exceptions\ConfigurationException;
+
 /**
  * Encapsulates connection information to an SQL server
  */
 final class DataSource
 {
+    /**
+     * Configured database driver identifier
+     */
     private string $driverName;
+    /**
+     * Server host name or address used for the connection
+     */
     private string $host;
+    /**
+     * Port used to connect to the server
+     */
     private int $port;
+    /**
+     * User name supplied for authentication
+     */
     private string $userName;
+    /**
+     * Secret used to authenticate the connection
+     */
     private string $password;
+    /**
+     * Default database schema selected for the connection
+     */
     private string $schema;
+    /**
+     * Character encoding used for the representation
+     */
     private string $charset;
+    /**
+     * File or stream selected for this operation
+     */
     private string $file;
     /**
+     * Native driver options indexed by option constant
+     *
      * @var array<int,int>
      */
-    private array $driverOptions=[];
+    private array $driverOptions = [];
 
     /**
      * Detects data source information.
      *
-     * @param  \SimpleXMLElement $databaseInfo
-     * @throws ConfigurationException
+     * @param \SimpleXMLElement $databaseInfo XML element containing the
+     * selected connection settings
+     * @throws ConfigurationException If required settings or dependencies are
+     * missing or invalid
      */
     public function __construct(\SimpleXMLElement $databaseInfo)
     {
@@ -39,15 +69,18 @@ final class DataSource
         $this->setFile($databaseInfo);
 
         if (!$this->driverName || !$this->host || !$this->userName) {
-            throw new ConfigurationException("Attributes are mandatory: driver, host, username!");
+            throw new ConfigurationException(
+                "Attributes are mandatory: driver, host, username!"
+            );
         }
     }
 
     /**
      * Sets database server vendor.
      *
-     * @param  \SimpleXMLElement $databaseInfo
-     * @return void
+     * @param \SimpleXMLElement $databaseInfo XML element containing the
+     * selected connection settings
+     * @return void No return value
      */
     private function setDriverName(\SimpleXMLElement $databaseInfo): void
     {
@@ -57,7 +90,7 @@ final class DataSource
     /**
      * Gets database server vendor.
      *
-     * @return string
+     * @return string Configured database driver identifier
      */
     public function getDriverName(): string
     {
@@ -67,27 +100,31 @@ final class DataSource
     /**
      * Sets database server vendor PDO connection options
      *
-     * @param  \SimpleXMLElement $databaseInfo
-     * @return void
+     * @param \SimpleXMLElement $databaseInfo XML element containing the
+     * selected connection settings
+     * @return void No return value
      */
     private function setDriverOptions(\SimpleXMLElement $databaseInfo): void
     {
         $this->driverOptions[\PDO::ATTR_ERRMODE] = \PDO::ERRMODE_EXCEPTION;
         if (isset($databaseInfo["autocommit"])) {
-            $this->driverOptions[\PDO::ATTR_AUTOCOMMIT] = ((string) $databaseInfo["autocommit"] ? 1 : 0);
+            $this->driverOptions[\PDO::ATTR_AUTOCOMMIT]
+                = ((string) $databaseInfo["autocommit"] ? 1 : 0);
         }
         if (isset($databaseInfo["persistent"])) {
-            $this->driverOptions[\PDO::ATTR_PERSISTENT] = ((string) $databaseInfo["persistent"] ? 1 : 0);
+            $this->driverOptions[\PDO::ATTR_PERSISTENT]
+                = ((string) $databaseInfo["persistent"] ? 1 : 0);
         }
         if (!empty($databaseInfo["timeout"])) {
-            $this->driverOptions[\PDO::ATTR_TIMEOUT] = (int) $databaseInfo["timeout"];
+            $this->driverOptions[\PDO::ATTR_TIMEOUT]
+                = (int) $databaseInfo["timeout"];
         }
     }
 
     /**
      * Gets database server vendor PDO connection options
      *
-     * @return array<int,int>
+     * @return array<int,int> Native driver options indexed by option constant
      */
     public function getDriverOptions(): array
     {
@@ -97,8 +134,9 @@ final class DataSource
     /**
      * Sets database server host name
      *
-     * @param  \SimpleXMLElement $databaseInfo
-     * @return void
+     * @param \SimpleXMLElement $databaseInfo XML element containing the
+     * selected connection settings
+     * @return void No return value
      */
     private function setHost(\SimpleXMLElement $databaseInfo): void
     {
@@ -108,7 +146,7 @@ final class DataSource
     /**
      * Gets database server host name
      *
-     * @return string
+     * @return string Server host name or address used for the connection
      */
     public function getHost(): string
     {
@@ -118,8 +156,9 @@ final class DataSource
     /**
      * Sets database server port
      *
-     * @param  \SimpleXMLElement $databaseInfo
-     * @return void
+     * @param \SimpleXMLElement $databaseInfo XML element containing the
+     * selected connection settings
+     * @return void No return value
      */
     private function setPort(\SimpleXMLElement $databaseInfo): void
     {
@@ -129,7 +168,7 @@ final class DataSource
     /**
      * Gets database server port
      *
-     * @return integer
+     * @return integer Port used to connect to the server
      */
     public function getPort(): int
     {
@@ -139,8 +178,9 @@ final class DataSource
     /**
      * Sets database server user name
      *
-     * @param  \SimpleXMLElement $databaseInfo
-     * @return void
+     * @param \SimpleXMLElement $databaseInfo XML element containing the
+     * selected connection settings
+     * @return void No return value
      */
     private function setUserName(\SimpleXMLElement $databaseInfo): void
     {
@@ -150,7 +190,7 @@ final class DataSource
     /**
      * Gets database server user name
      *
-     * @return string
+     * @return string User name supplied for authentication
      */
     public function getUserName(): string
     {
@@ -160,8 +200,9 @@ final class DataSource
     /**
      * Sets database server password
      *
-     * @param  \SimpleXMLElement $databaseInfo
-     * @return void
+     * @param \SimpleXMLElement $databaseInfo XML element containing the
+     * selected connection settings
+     * @return void No return value
      */
     private function setPassword(\SimpleXMLElement $databaseInfo): void
     {
@@ -171,7 +212,7 @@ final class DataSource
     /**
      * Gets database server user password
      *
-     * @return string
+     * @return string Secret used to authenticate the connection
      */
     public function getPassword(): string
     {
@@ -181,8 +222,9 @@ final class DataSource
     /**
      * Sets database server default schema
      *
-     * @param  \SimpleXMLElement $databaseInfo
-     * @return void
+     * @param \SimpleXMLElement $databaseInfo XML element containing the
+     * selected connection settings
+     * @return void No return value
      */
     private function setSchema(\SimpleXMLElement $databaseInfo): void
     {
@@ -192,7 +234,7 @@ final class DataSource
     /**
      * Gets database server default schema
      *
-     * @return string
+     * @return string Default database schema selected for the connection
      */
     public function getSchema(): string
     {
@@ -202,8 +244,9 @@ final class DataSource
     /**
      * Sets database server default charset
      *
-     * @param  \SimpleXMLElement $databaseInfo
-     * @return void
+     * @param \SimpleXMLElement $databaseInfo XML element containing the
+     * selected connection settings
+     * @return void No return value
      */
     private function setCharset(\SimpleXMLElement $databaseInfo): void
     {
@@ -213,7 +256,7 @@ final class DataSource
     /**
      * Gets database server default charset.
      *
-     * @return string
+     * @return string Character encoding used for the representation
      */
     public function getCharset(): string
     {
@@ -223,8 +266,9 @@ final class DataSource
     /**
      * Sets SQLLite file where DB is stored
      *
-     * @param  \SimpleXMLElement $databaseInfo
-     * @return void
+     * @param \SimpleXMLElement $databaseInfo XML element containing the
+     * selected connection settings
+     * @return void No return value
      */
     private function setFile(\SimpleXMLElement $databaseInfo): void
     {
@@ -234,7 +278,7 @@ final class DataSource
     /**
      * Gets SQLLite file where DB is store
      *
-     * @return string
+     * @return string File or stream selected for this operation
      */
     public function getFile(): string
     {

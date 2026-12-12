@@ -2,6 +2,8 @@
 
 namespace Lucinda\SQL;
 
+use Lucinda\SQL\Exceptions\TransactionException;
+
 /**
  * Encapsulates transaction operations on top of a PDO object
  */
@@ -17,11 +19,11 @@ final class Transaction
     /**
      * Sets up a database transaction.
      *
-     * @param \PDO $pdo
+     * @param \PDO $pdo PDO connection used for statement execution
      */
     public function __construct(\PDO $pdo)
     {
-        $this->pdo=$pdo;
+        $this->pdo = $pdo;
     }
 
     /**
@@ -36,7 +38,9 @@ final class Transaction
             $this->pdo->beginTransaction();
         } catch (\PDOException $error) {
             throw new TransactionException(
-                'Cannot begin transaction', 0, $error
+                'Cannot begin transaction',
+                0,
+                $error
             );
         }
     }
@@ -53,7 +57,9 @@ final class Transaction
             $this->pdo->commit();
         } catch (\PDOException $error) {
             throw new TransactionException(
-                'Cannot commit transaction', 0, $error
+                'Cannot commit transaction',
+                0,
+                $error
             );
         }
     }
@@ -70,15 +76,17 @@ final class Transaction
             $this->pdo->rollBack();
         } catch (\PDOException $error) {
             throw new TransactionException(
-                'Cannot roll back transaction', 0, $error
+                'Cannot roll back transaction',
+                0,
+                $error
             );
         }
     }
 
     /**
      * Checks if we are in a transaction already.
-     * 
-     * @return bool
+     *
+     * @return bool True when active holds for the current state
      * @throws TransactionException If native transaction state cannot be read
      */
     public function isActive(): bool
@@ -87,7 +95,9 @@ final class Transaction
             return $this->pdo->inTransaction();
         } catch (\PDOException $error) {
             throw new TransactionException(
-                'Cannot inspect transaction state', 0, $error
+                'Cannot inspect transaction state',
+                0,
+                $error
             );
         }
     }

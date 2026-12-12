@@ -1,4 +1,4 @@
-CREATE USER 'unit_test'@'localhost' IDENTIFIED BY 'T3st_Password!';
+CREATE USER 'unit_test_sql'@'localhost' IDENTIFIED BY 'T3st_Password!';
 
 CREATE DATABASE unit_tests;
 
@@ -24,4 +24,4 @@ PRIMARY KEY(id),
 KEY(value)
 ) Engine=INNODB;
 
-GRANT INSERT,SELECT,UPDATE,DELETE ON unit_tests.* TO unit_test@localhost;
+GRANT INSERT,SELECT,UPDATE,DELETE ON unit_tests_sql.* TO unit_test_sql@localhost;

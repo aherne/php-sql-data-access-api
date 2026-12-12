@@ -1,18 +1,23 @@
 <?php
 
-namespace Lucinda\SQL;
+namespace Lucinda\SQL\Exceptions;
+
+use Lucinda\SQL\Connection;
 
 /**
  * Exception thrown when connection to an SQL server fails
  */
 final class ConnectionException extends \Exception
 {
-    protected string $hostName="";
+    /**
+     * Host associated with the failed SQL connection
+     */
+    protected string $hostName = "";
 
     /**
      * Sets sql server host name in which error has occurred.
      *
-     * @param string $hostName
+     * @param string $hostName Host associated with the failed SQL connection
      */
     public function setHostName(string $hostName): void
     {
@@ -22,7 +27,7 @@ final class ConnectionException extends \Exception
     /**
      * Gets sql server host name in which error has occurred.
      *
-     * @return string
+     * @return string Host associated with the failed SQL connection
      */
     public function getHostName(): string
     {

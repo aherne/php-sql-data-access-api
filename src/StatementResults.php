@@ -2,6 +2,9 @@
 
 namespace Lucinda\SQL;
 
+use Lucinda\SQL\Exceptions\StatementException;
+use Lucinda\SQL\Exceptions\Exception;
+
 /**
  * Implements statement results parsing on top of PDO.
  */
@@ -24,8 +27,9 @@ final class StatementResults
     /**
      * Creates an object of statement results.
      *
-     * @param \PDO          $pdo
-     * @param \PDOStatement $pdoStatement
+     * @param \PDO $pdo PDO connection used for statement execution
+     * @param \PDOStatement $pdoStatement Executed PDO statement whose results
+     * are being read
      */
     public function __construct(\PDO $pdo, \PDOStatement $pdoStatement)
     {
@@ -37,7 +41,8 @@ final class StatementResults
      * Returns autoincremented id following last SQL INSERT statement.
      *
      * @throws StatementException If the driver cannot read the result
-     * @return int
+     * @return int Identifier returned by the connection for the last inserted
+     * row
      */
     public function getInsertId(): int
     {
@@ -53,7 +58,7 @@ final class StatementResults
      * statement
      *
      * @throws StatementException If the driver cannot read the result
-     * @return integer
+     * @return integer Number of rows affected by the completed SQL statement
      */
     public function getAffectedRows(): int
     {
@@ -68,7 +73,7 @@ final class StatementResults
      * Fetches first value of first row from ResultSet.
      *
      * @throws StatementException If the driver cannot read the result
-     * @return mixed
+     * @return mixed Resolved to value produced by this statement results
      */
     public function toValue(): mixed
     {
@@ -81,19 +86,20 @@ final class StatementResults
      * Fetches row from ResultSet.
      *
      * @throws StatementException If the driver cannot read the result
-     * @return array<string,mixed>|null
+     * @return array<string, mixed>|null Ordered values assembled by this
+     * statement results
      */
     public function toRow(): ?array
     {
         $result = $this->fetch(\PDO::FETCH_ASSOC);
-        return ($result!==false?$result:null);
+        return ($result !== false ? $result : null);
     }
 
     /**
      * Fetches first column of all rows from ResultSet.
      *
      * @throws StatementException If the driver cannot read the result
-     * @return string[]
+     * @return string[] Ordered values assembled by this statement results
      */
     public function toColumn(): array
     {
@@ -106,19 +112,20 @@ final class StatementResults
 
     /**
      * Fetches all rows from Resultset into a mapping that has row value of
-     * $columnKeyName as key and row value of
-     * $columnValueName as value.
+     * $columnKeyName as key and row value of $columnValueName as value.
      *
-     * @param  string $columnKeyName
-     * @param  string $columnValueName
+     * @param string $columnKeyName Column whose values become the resulting map
+     * keys
+     * @param string $columnValueName Column whose values become the resulting
+     * map values
      * @throws StatementException If the driver cannot read the result
-     * @return array<mixed>
+     * @return array<mixed> Ordered values assembled by this statement results
      */
     public function toMap(string $columnKeyName, string $columnValueName): array
     {
-        $output=array();
+        $output = array();
         while ($row = $this->fetch(\PDO::FETCH_ASSOC)) {
-            $output[$row[$columnKeyName]]=$row[$columnValueName];
+            $output[$row[$columnKeyName]] = $row[$columnValueName];
         }
         return $output;
     }
@@ -127,7 +134,7 @@ final class StatementResults
      * Fetches all rows from Resultset into a numeric array.
      *
      * @throws StatementException If the driver cannot read the result
-     * @return array<mixed>
+     * @return array<mixed> Ordered values assembled by this statement results
      */
     public function toList(): array
     {
@@ -162,7 +169,9 @@ final class StatementResults
     private function failure(\PDOException $error): StatementException
     {
         $exception = new StatementException(
-            $error->getMessage(), (int) $error->getCode(), $error
+            $error->getMessage(),
+            (int) $error->getCode(),
+            $error
         );
         $exception->setQuery($this->pdoStatement->queryString);
         return $exception;

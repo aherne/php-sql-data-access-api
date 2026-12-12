@@ -1,0 +1,2 @@
+<server driver="mysql" host="127.0.0.1" port="3306" username="unit_test" password="T3st_Password!" schema="unit_tests" charset="UTF8" />
+  

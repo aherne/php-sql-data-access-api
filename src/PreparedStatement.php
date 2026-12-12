@@ -2,6 +2,9 @@
 
 namespace Lucinda\SQL;
 
+use Lucinda\SQL\Exceptions\Exception;
+use Lucinda\SQL\Exceptions\StatementException;
+
 /**
  * Implements a database prepared statement on top of PDO.
  */
@@ -31,7 +34,7 @@ final class PreparedStatement
     /**
      * Creates a SQL prepared statement object automatically.
      *
-     * @param \PDO $pdo
+     * @param \PDO $pdo PDO connection used for statement execution
      */
     public function __construct(\PDO $pdo)
     {
@@ -41,7 +44,8 @@ final class PreparedStatement
     /**
      * Prepares a statement for execution.
      *
-     * @param string $query
+     * @param string $query SQL statement associated with the operation or
+     * failure
      * @throws StatementException If prepare fails
      */
     public function prepare(string $query): void
@@ -50,7 +54,9 @@ final class PreparedStatement
             $pdoStatement = $this->pdo->prepare($query);
         } catch (\PDOException $e) {
             $exception = new StatementException(
-                $e->getMessage(), (int) $e->getCode(), $e
+                $e->getMessage(),
+                (int) $e->getCode(),
+                $e
             );
             $exception->setQuery($query);
             throw $exception;
@@ -68,14 +74,17 @@ final class PreparedStatement
     /**
      * Binds a value to a prepared statement.
      *
-     * @param  string     $parameter
-     * @param  mixed $value
-     * @param  DataType    $dataType
+     * @param string $parameter Named placeholder receiving the bound value
+     * @param mixed $value Value associated with the selected entry
+     * @param DataType $dataType Binding type passed to the driver
      * @throws Exception If developer tries to bind a parameter to a query that
      * wasn't prepared.
      */
-    public function bind(string $parameter, mixed $value, DataType $dataType): void
-    {
+    public function bind(
+        string $parameter,
+        mixed $value,
+        DataType $dataType
+    ): void {
         if (!$this->pendingStatement) {
             throw new Exception(
                 "Cannot bind anything on a statement that hasn't been prepared!"
@@ -83,11 +92,15 @@ final class PreparedStatement
         }
         try {
             $bound = $this->pdoStatement->bindValue(
-                $parameter, $value, $dataType->value
+                $parameter,
+                $value,
+                $dataType->value
             );
         } catch (\PDOException | \ValueError $error) {
             $exception = new StatementException(
-                $error->getMessage(), (int) $error->getCode(), $error
+                $error->getMessage(),
+                (int) $error->getCode(),
+                $error
             );
             $exception->setQuery($this->pendingStatement);
             throw $exception;
@@ -102,7 +115,8 @@ final class PreparedStatement
     /**
      * Executes a prepared statement.
      *
-     * @return StatementResults
+     * @return StatementResults Assertion result carrying the check outcome and
+     * diagnostic label
      * @throws Exception If developer tries to execute a query that wasn't
      * prepared.
      * @throws StatementException If query execution fails.
@@ -118,7 +132,9 @@ final class PreparedStatement
             $executed = $this->pdoStatement->execute();
         } catch (\PDOException $e) {
             $exception = new StatementException(
-                $e->getMessage(), (int) $e->getCode(), $e
+                $e->getMessage(),
+                (int) $e->getCode(),
+                $e
             );
             $exception->setQuery($this->pendingStatement);
             throw $exception;
